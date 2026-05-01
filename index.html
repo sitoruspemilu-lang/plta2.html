@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PLTA Mobile Lab - @pemiluS</title>
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        :root { --cyan: #00f2ff; --blue: #0061ff; --dark: #0f172a; --green: #22c55e; --slate: #1e293b; --gold: #ffd700; }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+            background: var(--dark); color: white; margin: 0; padding-bottom: 30px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* Header Responsif */
+        .marquee-container { width: 100%; background: var(--green); color: black; font-weight: bold; padding: 8px 0; overflow: hidden; position: sticky; top: 0; z-index: 1000; font-size: 14px; }
+        .marquee-text { display: inline-block; animation: marquee 12s linear infinite; white-space: nowrap; }
+        @keyframes marquee { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+
+        /* Navigasi Mobile (Bisa Scroll Horizontal jika sempit) */
+        .nav-tabs { 
+            display: flex; overflow-x: auto; background: #0f172a; padding: 10px; gap: 8px; 
+            position: sticky; top: 35px; z-index: 999; scrollbar-width: none;
+        }
+        .nav-tabs::-webkit-scrollbar { display: none; }
+        .tab-btn { flex: 0 0 auto; background: var(--slate); color: #94a3b8; border: 1px solid #334155; padding: 10px 18px; border-radius: 10px; font-weight: bold; font-size: 14px; }
+        .tab-btn.active { background: var(--blue); color: white; border-color: var(--cyan); }
+
+        .container { display: none; width: 92%; margin: 15px auto; }
+        .container.active { display: block; }
+
+        .content-box { background: var(--slate); padding: 15px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+
+        /* Simulator Mobile */
+        .stage { height: 180px; background: #020617; border-radius: 12px; position: relative; overflow: hidden; border: 1px solid #334155; }
+        #wheel { width: 90px; height: 90px; position: absolute; top: 65px; left: 50%; margin-left: -45px; z-index: 2; }
+        .blade { position: absolute; width: 7px; height: 40px; background: #94a3b8; left: 41px; transform-origin: bottom center; }
+        #water { position: absolute; top: 0; left: 50%; width: 18px; margin-left: -9px; background: linear-gradient(var(--cyan), var(--blue)); opacity: 0.7; z-index: 1; }
+
+        /* Controls Mobile */
+        input[type="range"] { width: 100%; height: 15px; border-radius: 10px; margin: 15px 0; -webkit-appearance: none; background: #0f172a; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 25px; height: 25px; background: var(--cyan); border-radius: 50%; }
+
+        button { width: 100%; padding: 14px; border-radius: 10px; border: none; cursor: pointer; font-weight: bold; font-size: 16px; margin-bottom: 10px; }
+        .btn-blue { background: var(--blue); color: white; }
+        .btn-snap { background: var(--cyan); color: black; }
+
+        /* Sertifikat Mobile (Skala Kecil) */
+        #certificate-card { 
+            width: 100%; background: white; color: #1a1a2e; border: 8px double var(--gold); 
+            padding: 15px; position: relative; text-align: center; box-sizing: border-box; font-size: 12px;
+        }
+        .cert-name { font-size: 24px; font-family: 'Brush Script MT', cursive; color: var(--blue); margin: 5px 0; }
+        #video { width: 100%; max-width: 200px; border-radius: 10px; background: #000; }
+        #photo-result { width: 70px; height: 90px; border: 2px solid var(--gold); position: absolute; top: 60px; right: 20px; object-fit: cover; }
+    </style>
+</head>
+<body>
+
+<div class="marquee-container">
+    <div class="marquee-text">PLTA Mobile Lab v9.0 — Programmer: @pemiluS — Support Semua Jenis Smartphone — Silakan Aktifkan Audio... </div>
+</div>
+
+<nav class="nav-tabs">
+    <div class="tab-btn active" onclick="openTab('sim')">Simulator</div>
+    <div class="tab-btn" onclick="openTab('materi')">Materi</div>
+    <div class="tab-btn" onclick="openTab('soal')">Kuis</div>
+    <div class="tab-btn" id="tab-cert" onclick="tryOpenCert()">🔒 Sertifikat</div>
+</nav>
+
+<!-- SIMULATOR -->
+<div id="sim" class="container active">
+    <div class="content-box">
+        <div class="stage">
+            <div id="water"></div>
+            <div id="wheel">
+                <script>for(let i=0; i<8; i++) document.write(`<div class="blade" style="transform: rotate(${i*45}deg) translateY(-40px)"></div>`);</script>
+            </div>
+        </div>
+        <p style="text-align:center; margin:10px 0 0 0; font-size:14px;">Debit Air: <span id="f-lab">0</span>%</p>
+        <input type="range" id="f-in" min="0" max="100" value="0">
+        <button class="btn-blue" onclick="initMobileAudio()">AKTIFKAN AUDIO & PLAY</button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="content-box" style="text-align:center; padding:10px;"><small>RPM</small><br><b id="rpm" style="color:var(--cyan)">0</b></div>
+            <div class="content-box" style="text-align:center; padding:10px;"><small>WATT</small><br><b id="watt" style="color:var(--cyan)">0.0</b></div>
+        </div>
+    </div>
+</div>
+
+<!-- MATERI -->
+<div id="materi" class="container">
+    <div class="content-box">
+        <h3>Prinsip PLTA</h3>
+        <p>1. Air mengalir memutar turbin.<br>2. Turbin memutar dinamo.<br>3. Dinamo menghasilkan listrik.</p>
+    </div>
+</div>
+
+<!-- SOAL -->
+<div id="soal" class="container">
+    <div class="content-box">
+        <p>Alat perubah gerak jadi listrik?</p>
+        <button onclick="quiz(true)" style="background:var(--slate); border:1px solid #444;">Generator</button>
+        <button onclick="quiz(false)" style="background:var(--slate); border:1px solid #444;">Baterai</button>
+    </div>
+</div>
+
+<!-- SERTIFIKAT -->
+<div id="cert" class="container">
+    <div class="content-box" style="text-align:center;">
+        <video id="video" autoplay playsinline></video>
+        <button class="btn-snap" onclick="takeSnapshot()">AMBIL FOTO</button>
+        <input type="text" id="u-name" placeholder="Nama Anda" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:none;">
+        
+        <div id="certificate-card">
+            <b>SERTIFIKAT KEAHLIAN</b>
+            <img id="photo-result" src="">
+            <p>Diberikan Kepada:</p>
+            <div class="cert-name" id="disp-name">NAMA ANDA</div>
+            <p>Telah Menyelesaikan Lab Virtual PLTA</p>
+            <div style="text-align:left; font-size:10px; margin-top:20px;">
+                Oleh: @pemiluS<br>ID: <span id="c-id"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let isPlay = false, rot = 0, qPass = false;
+    let aCtx, gNode, nNode;
+    const v = document.getElementById('video');
+
+    function openTab(id) {
+        if(id==='cert' && !qPass) return;
+        document.querySelectorAll('.container').forEach(c=>c.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if(id==='cert') startCam();
+    }
+
+    // Audio Mobile Fix
+    function initMobileAudio() {
+        if(!aCtx) {
+            aCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const bSize = aCtx.sampleRate * 2;
+            const buf = aCtx.createBuffer(1, bSize, aCtx.sampleRate);
+            const d = buf.getChannelData(0);
+            for(let i=0; i<bSize; i++) d[i] = Math.random()*2-1;
+            nNode = aCtx.createBufferSource();
+            nNode.buffer = buf; nNode.loop = true;
+            gNode = aCtx.createGain(); gNode.gain.value = 0;
+            nNode.connect(gNode); gNode.connect(aCtx.destination);
+            nNode.start();
+        }
+        if(aCtx.state === 'suspended') aCtx.resume();
+        isPlay = true; loop();
+    }
+
+    function loop() {
+        if(!isPlay) return;
+        const val = document.getElementById('f-in').value;
+        rot += (val * 8 / 60);
+        document.getElementById('wheel').style.transform = `rotate(${rot}deg)`;
+        document.getElementById('water').style.height = val > 0 ? (40 + val*0.35)+'%' : '0';
+        document.getElementById('rpm').innerText = Math.floor(val*8);
+        document.getElementById('watt').innerText = (val*val/800).toFixed(1);
+        document.getElementById('f-lab').innerText = val;
+        if(gNode) gNode.gain.setTargetAtTime(val/400, aCtx.currentTime, 0.1);
+        requestAnimationFrame(loop);
+    }
+
+    function quiz(correct) {
+        if(correct) { 
+            qPass = true; document.getElementById('tab-cert').innerText = "Sertifikat"; 
+            alert("Lulus! Buka Sertifikat."); openTab('cert');
+        } else alert("Salah!");
+    }
+
+    function startCam() {
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } })
+        .then(s => { v.srcObject = s; v.play(); })
+        .catch(e => alert("Kamera error/ditolak"));
+    }
+
+    function takeSnapshot() {
+        const c = document.createElement('canvas');
+        c.width = v.videoWidth; c.height = v.videoHeight;
+        c.getContext('2d').drawImage(v, 0, 0);
+        document.getElementById('photo-result').src = c.toDataURL('image/png');
+        document.getElementById('disp-name').innerText = document.getElementById('u-name').value || "PESERTA";
+        document.getElementById('c-id').innerText = "MOB-" + Math.floor(Math.random()*9999);
+    }
+
+    function tryOpenCert() { if(!qPass) alert("Kerjakan kuis dulu!"); }
+</script>
+</body>
+</html>
